@@ -1062,8 +1062,8 @@ class Garden {
   drawBg(g, W, H) { g.fillStyle = this.pal().bg; g.fillRect(0, 0, W, H); }
   posterDraw(g, t) {
     const P = this.P; if (!P) return;
-    const W = P.W || 1080, H = P.H || 1080, pc = this.pal();
-    g.setTransform(1, 0, 0, 1, 0, 0);
+    const W = P.W || 1080, H = P.H || 1080, pc = this.pal(), z = g.canvas.width / W;
+    g.setTransform(z, 0, 0, z, 0, 0); // a bigger canvas draws the same poster sharper
     this.drawBg(g, W, H);
     const tt = ((t % P.T) + P.T) % P.T, L = P.letters, B = this.backend(g);
     const st = { letters: L, S: P.S, C: pc.C, boil: this.props.boil ?? true, recoil: this.props.recoil ?? 20, speed: 1, wither: 600, textAll: true, boilT: P.boilT };
@@ -1299,7 +1299,7 @@ function makeWallpaper(t) {
   const smooth = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
   let segs = null, J = [], total = 1, W = 1920, H = 1080, OW = 1920, OH = 1080, ready = false, busy = false;
   const dims = () => S.size.split('x').map(Number);
-  const design = () => { const [w, h] = dims(); return w >= h ? [1920, 1080] : [1080, 1920]; };
+  const design = () => { const [w, h] = dims(), k = 1080 / Math.min(w, h); return [Math.round(w * k), Math.round(h * k)]; };
   const rates = () => S.rate === '60+30' ? { src: 60, out: [60, 30] } : { src: +S.rate, out: [+S.rate] };
   const slug = s => (s || 'garden').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'garden';
   const outName = fps => `garden-${slug(S.text)}-wallpaper-${Math.min(OW, OH)}p${fps}${OH > OW ? '-portrait' : ''}`;
@@ -1624,7 +1624,7 @@ function makeWallpaper(t) {
       }, 30);
     },
     tick,
-    get api() { return { S, segs, J, total, locate, drawFrame, capture, gardenPts, exportMP4, changed, get busy() { return busy; } }; }
+    get api() { return { S, segs, J, total, locate, drawFrame, bee, capture, gardenPts, exportMP4, changed, get busy() { return busy; } }; }
   };
 }
 
